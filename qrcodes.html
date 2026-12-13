@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes · Avaliação do culto</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+main{max-width:1000px;padding-top:24px}
+.cartazes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.cartaz{background:var(--pet);color:#fff;border-radius:22px;padding:28px;text-align:center;break-inside:avoid}
+.cartaz.eq{background:#10282c}
+.cartaz h2{font-size:32px;margin:14px 0 6px}
+.cartaz p{color:#cfe6e2;margin:0 0 18px}
+.qr{background:#fff;border-radius:16px;padding:16px;display:inline-block;width:min(100%,300px)}
+.qr svg{display:block;width:100%;height:auto}
+.url{font-size:13px;color:#cfe6e2;margin-top:12px;word-break:break-all}
+.dica{color:var(--mut);margin-top:24px}
+@media print{.dica,.topo{display:none}body{background:#fff}.cartaz{-webkit-print-color-adjust:exact;print-color-adjust:exact;margin-bottom:20px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cartazes">
+    <div class="cartaz"><div class="marca" style="justify-content:center"><b>C3</b>C3 São Bernardo</div>
+      <h2>Como foi o culto hoje?</h2><p>Aponte a câmera e avalie em 1 minuto</p>
+      <div class="qr" id="qr1"></div><div class="url" id="u1"></div></div>
+    <div class="cartaz eq"><div class="marca" style="justify-content:center"><b>C3</b>C3 São Bernardo</div>
+      <h2>Voluntários e líderes</h2><p>Conte como foi servir hoje</p>
+      <div class="qr" id="qr2"></div><div class="url" id="u2"></div></div>
+  </div>
+  <p class="dica">Os QR codes apontam para o endereço onde esta página está publicada. Para imprimir, use o menu do navegador. Para o telão, tire um print do cartaz.</p>
+</main>
+<script src="qrcode.js"></script>
+<script>
+{
+const base = location.href.replace(/[^/]*([?#].*)?$/, "");
+[["qr1", "u1", base], ["qr2", "u2", base + "equipe.html"]].forEach(([q, u, url]) => {
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  document.getElementById(q).innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  document.getElementById(u).textContent = url.replace(/^https?:\/\//, "");
+});
+}
+</script>
+</body>
+</html>

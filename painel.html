@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de avaliações · C3 São Bernardo</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+main{max-width:1100px}
+.topo .in{max-width:1100px}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:20px}
+.filtros label{font-size:13px;color:#cfe6e2;display:grid}
+.filtros input,.filtros select{margin-top:4px;padding:10px 12px;border-radius:10px;border:0;background:#ffffff1f;color:#fff;font-size:16px;min-height:44px}
+.filtros select option{color:#10282c}
+.filtros button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:-22px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 6px 18px #0c4a5414}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi strong{display:block;font:700 40px/1.1 Outfit,sans-serif;margin-top:4px}
+.kpi small{color:var(--mut)}
+h2{font-size:26px;margin:40px 0 14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.bloco{background:var(--card);border-radius:16px;padding:18px}
+.bloco h3{font-size:20px;margin-bottom:10px}
+.linha{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;padding:5px 0}
+.barra{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--pet2);border-radius:6px}
+.linha b{text-align:right}
+.baixo .barra i{background:var(--acc)}
+.coms{display:grid;gap:10px}
+.com{background:var(--card);border-radius:14px;padding:14px 16px}
+.com .meta{font-size:13px;color:var(--mut);margin-bottom:4px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--menta);font-size:12px;font-weight:600;margin-right:6px}
+.vazio{color:var(--mut)}
+#login{max-width:420px;margin:40px auto}
+.copiar{min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <div class="marca"><b>C3</b>C3 São Bernardo</div>
+  <h1 id="titulo">Avaliações do culto</h1>
+  <p id="sub">Resultado por perfil: membros, visitantes, voluntários e líderes.</p>
+  <div class="filtros" id="filtros" hidden>
+    <label>De<input type="date" id="de"></label>
+    <label>Até<input type="date" id="ate"></label>
+    <label>Culto<select id="culto"><option value="">Todos</option></select></label>
+    <button type="button" id="atualizar">Atualizar</button>
+  </div>
+</div></header>
+<main>
+  <form id="login">
+    <h2>Acesso ao painel</h2>
+    <input type="password" id="pin" placeholder="PIN" autocomplete="current-password" aria-label="PIN">
+    <p class="erro" id="erro" role="alert"></p>
+    <button class="enviar" type="submit">Entrar</button>
+  </form>
+  <div id="painel" hidden>
+    <div class="kpis" id="kpis"></div>
+    <h2>Nota geral por culto</h2>
+    <div class="bloco" id="porData"></div>
+    <h2>Detalhe por perfil</h2>
+    <div class="grade" id="detalhe"></div>
+    <h2>Visitantes que pediram contato</h2>
+    <div id="contatos"></div>
+    <h2>Comentários e pontos de atenção</h2>
+    <div class="coms" id="coms"></div>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ORDEM = ["membro", "visitante", "voluntario", "lider"];
+const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const menosDias = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const dataBR = s => s.split("-").reverse().join("/");
+const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const fmt = v => v == null ? "–" : v.toFixed(1).replace(".", ",");
+let PIN = ""; try { PIN = sessionStorage.getItem("c3pin") || ""; } catch (e) {}
+let dados = [];
+$("#de").value = menosDias(30); $("#ate").value = hoje();
+CFG.cultos.forEach(c => { const o = document.createElement("option"); o.value = o.textContent = c; $("#culto").append(o); });
+
+async function carregar() {
+  const res = await fetch(CFG.supabaseUrl + "/rest/v1/rpc/culto_painel", {
+    method: "POST", headers: { apikey: CFG.supabaseKey, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_pin: PIN, p_de: $("#de").value, p_ate: $("#ate").value })
+  });
+  if (!res.ok) throw new Error(res.status === 400 ? "PIN incorreto" : "Falha ao carregar");
+  dados = await res.json();
+  desenhar();
+}
+
+const linha = (rot, v, max, sufixo) => `<div class="linha ${max === 5 && v != null && v < 3 ? "baixo" : ""}"><span>${esc(rot)}</span><div class="barra"><i style="width:${v == null ? 0 : (v / max * 100)}%"></i></div><b>${sufixo ? v + sufixo : fmt(v)}</b></div>`;
+
+function desenhar() {
+  const f = $("#culto").value;
+  const d = f ? dados.filter(x => x.culto === f) : dados;
+  $("#sub").textContent = `${d.length} avaliações de ${dataBR($("#de").value)} a ${dataBR($("#ate").value)}${f ? " · " + f : ""}`;
+  // KPIs
+  $("#kpis").innerHTML = ORDEM.map(p => { const a = d.filter(x => x.perfil === p); return `<div class="kpi"><span>${PERFIS[p].nome}s</span><strong>${fmt(media(a.map(x => x.nota_geral).filter(Boolean)))}</strong><small>${a.length} respostas · nota geral de 1 a 5</small></div>`; }).join("");
+  // Por data
+  const chaves = [...new Set(d.map(x => x.data_culto + "|" + (x.culto || "")))].sort().reverse().slice(0, 12);
+  $("#porData").innerHTML = chaves.length ? chaves.map(k => { const [dt, c] = k.split("|"); const a = d.filter(x => x.data_culto === dt && (x.culto || "") === c); return linha(dataBR(dt).slice(0, 5) + (c ? " · " + c.replace("Culto da ", "") : "") + ` (${a.length})`, media(a.map(x => x.nota_geral).filter(Boolean)), 5); }).join("") : `<p class="vazio">Nenhuma avaliação no período.</p>`;
+  // Detalhe por perfil
+  $("#detalhe").innerHTML = ORDEM.map(p => {
+    const a = d.filter(x => x.perfil === p);
+    let h = `<div class="bloco"><h3>${PERFIS[p].nome}s · ${a.length}</h3>`;
+    if (!a.length) return h + `<p class="vazio">Sem respostas.</p></div>`;
+    PERGUNTAS[p].forEach(q => {
+      const vals = a.map(x => x.respostas?.[q.id]).filter(v => v != null && v !== "N/A");
+      if (q.tipo === "nota") h += linha(q.t, media(vals.map(Number)), 5);
+      if (q.tipo === "escolha" && vals.length) {
+        h += `<p style="margin:14px 0 4px;font-weight:600">${esc(q.t)}</p>`;
+        const cont = {}; vals.forEach(v => cont[v] = (cont[v] || 0) + 1);
+        Object.entries(cont).sort((x, y) => y[1] - x[1]).forEach(([k, n]) => h += linha(k, Math.round(n / vals.length * 100), 100, "%"));
+      }
+    });
+    return h + `</div>`;
+  }).join("");
+  // Contatos
+  const ct = d.filter(x => x.contato_nome || x.contato_whatsapp);
+  $("#contatos").innerHTML = ct.length ? `<div class="bloco">${ct.map(x => `<div class="linha" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto"><span><b>${esc(x.contato_nome || "Sem nome")}</b></span><span>${esc(x.contato_whatsapp || "")}</span><small>${dataBR(x.data_culto)}</small></div>`).join("")}<p><button class="copiar" type="button" id="copiar">Copiar lista</button> <span id="copiado" class="vazio"></span></p></div>` : `<p class="vazio">Nenhum visitante deixou contato no período.</p>`;
+  const cb = $("#copiar"); if (cb) cb.onclick = async () => { try { await navigator.clipboard.writeText(ct.map(x => `${x.contato_nome || ""}\t${x.contato_whatsapp || ""}\t${dataBR(x.data_culto)}`).join("\n")); $("#copiado").textContent = "Copiado"; } catch (e) { $("#copiado").textContent = "Não foi possível copiar"; } };
+  // Comentários
+  const textos = [];
+  d.forEach(x => {
+    if (x.comentario) textos.push([x, "Comentário", x.comentario]);
+    PERGUNTAS[x.perfil].filter(q => q.tipo === "texto").forEach(q => { const v = x.respostas?.[q.id]; if (v) textos.push([x, q.t, v]); });
+  });
+  $("#coms").innerHTML = textos.length ? textos.slice(0, 200).map(([x, rot, v]) => `<div class="com"><div class="meta"><span class="tag">${PERFIS[x.perfil].nome}</span>${esc(rot)} · ${dataBR(x.data_culto)}${x.respostas?.area ? " · " + esc(x.respostas.area) : ""}</div>${esc(v)}</div>`).join("") : `<p class="vazio">Nenhum comentário no período.</p>`;
+}
+
+async function entrar() {
+  $("#erro").textContent = "";
+  try {
+    await carregar();
+    try { sessionStorage.setItem("c3pin", PIN); } catch (e) {}
+    $("#login").hidden = true; $("#painel").hidden = false; $("#filtros").hidden = false;
+  } catch (e) { $("#erro").textContent = e.message === "PIN incorreto" ? "PIN incorreto." : "Não foi possível carregar. Tente de novo."; }
+}
+$("#login").addEventListener("submit", e => { e.preventDefault(); PIN = $("#pin").value.trim().toUpperCase(); entrar(); });
+$("#atualizar").addEventListener("click", () => carregar().catch(() => {}));
+$("#culto").addEventListener("change", desenhar);
+if (PIN) entrar();
+}
+</script>
+</body>
+</html>

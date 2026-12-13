@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaliação da equipe · C3 São Bernardo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo"><div class="in">
+  <div class="marca"><b>C3</b>C3 São Bernardo</div>
+  <h1>Como foi servir hoje?</h1>
+  <p>Para voluntários e líderes. Sua visão de bastidor ajuda a preparar o próximo culto.</p>
+</div></header>
+<main>
+  <div class="perfis" id="perfis" role="group" aria-label="Quem é você"></div>
+  <form id="form" hidden novalidate>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div id="perguntas"></div>
+    <p class="erro" id="erro" role="alert"></p>
+    <button class="enviar" type="submit">Enviar avaliação</button>
+  </form>
+  <section class="obrigado" id="obrigado" hidden>
+    <div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0f5f6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+    <h2>Obrigado!</h2>
+    <p>Sua avaliação foi enviada. Obrigado por servir hoje.</p>
+  </section>
+</main>
+<script>window.GRUPO = ["voluntario", "lider"];</script>
+<script src="config.js"></script>
+<script src="formulario.js"></script>
+</body>
+</html>

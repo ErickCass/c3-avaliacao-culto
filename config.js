@@ -44,7 +44,7 @@ window.PERGUNTAS = {
 };
 
 window.PERFIS = {
-  membro: { nome: "Membro", desc: "Faço parte da C3" },
+  membro: { nome: "Membro", card: "Já sou da Família C3", desc: "Membro" },
   visitante: { nome: "Visitante", desc: "Vim conhecer" },
   voluntario: { nome: "Voluntário", desc: "Servi hoje" },
   lider: { nome: "Líder", desc: "Liderei uma área" }

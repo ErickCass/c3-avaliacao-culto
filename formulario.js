@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const estado = { perfil: null, r: {}, culto: null, nota: null };
 
 // Escolha de perfil
-$("#perfis").innerHTML = GRUPO.map(p => `<button type="button" class="perfil" data-p="${p}" aria-pressed="false"><strong>${PERFIS[p].nome}</strong><span>${PERFIS[p].desc}</span></button>`).join("");
+$("#perfis").innerHTML = GRUPO.map(p => `<button type="button" class="perfil" data-p="${p}" aria-pressed="false"><strong>${PERFIS[p].card || PERFIS[p].nome}</strong><span>${PERFIS[p].desc}</span></button>`).join("");
 $("#perfis").addEventListener("click", e => {
   const b = e.target.closest(".perfil"); if (!b) return;
   estado.perfil = b.dataset.p; estado.r = {};

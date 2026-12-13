@@ -2,9 +2,9 @@
 window.CFG = {
   supabaseUrl: "https://mpocodtjffyhlfxelwkd.supabase.co",
   supabaseKey: "sb_publishable_q-takUAm5qRuG4HkDVGkHw_53gibDs2",
-  // Cultos que aparecem para a pessoa escolher. Ajuste para os horários reais.
+  // Cultos que aparecem para a pessoa escolher. Hoje só há o culto de domingo às 10h, então a pergunta fica escondida.
   // Deixe a lista vazia ([]) para não perguntar.
-  cultos: ["Culto da manhã", "Culto da noite"]
+  cultos: []
 };
 
 window.AREAS = ["Recepção", "Louvor", "Mídia e som", "Kids", "Estacionamento", "Intercessão", "Apoio e limpeza", "Direção do culto", "Outra"];
